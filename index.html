@@ -6,26 +6,33 @@
 <title>Para Chowiwi ❤</title>
 <style>
   body { margin:0; padding:20px 0; background:#0d0b10; color:#f7d9e3;
-         font-family:Georgia,serif; text-align:center; }
+         font-family:Georgia,serif; text-align:center; overflow-x:hidden; }
   h1 { font-size:1.6rem; margin:0 10px 6px; }
   p  { margin:0 10px 16px; opacity:.7; }
+  #musica { margin-bottom:16px; padding:10px 20px; border:0; border-radius:20px;
+            background:#ff4f81; color:#fff; font-size:15px; cursor:pointer; }
   #arte { display:inline-block; font-family:"Courier New",monospace;
           font-weight:bold; line-height:1; white-space:pre; text-align:left;
-          user-select:none; }
+          user-select:none; transform-origin:bottom center;
+          animation:balanceo 3s ease-in-out infinite; }
+  #arte:hover { animation-play-state:paused; }
+  @keyframes balanceo {
+    0%,100% { transform:translateY(0) rotate(-2deg); }
+    50% { transform:translateY(-8px) rotate(2deg); }
+  }
   #arte span { cursor:pointer; }
   #arte span:hover { background:#ff4f81; color:#fff !important; }
   #globo { position:fixed; display:none; max-width:230px; padding:10px 14px;
            background:#fff; color:#4a1030; border-radius:12px; font-size:15px;
-           box-shadow:0 6px 20px #0008; pointer-events:none; }
-  #arte { animation: balanceo 3s ease-in-out infinite;
-          transform-origin: bottom center; }
-  #arte:hover { animation-play-state: paused; }
-  @keyframes balanceo {
-    0%, 100% { transform: translateY(0) rotate(-2deg); }
-    50%      { transform: translateY(-8px) rotate(2deg); }
-  }
-  #musica { margin-bottom:16px; padding:10px 20px; border:0; border-radius:20px;
-            background:#ff4f81; color:#fff; font-size:15px; cursor:pointer; }
+           box-shadow:0 6px 20px #0008; pointer-events:none; z-index:10; }
+  .album { perspective:900px; height:260px; margin:50px 0 30px; }
+  .rueda { position:relative; width:160px; height:220px; margin:auto;
+           transform-style:preserve-3d; animation:girar 18s linear infinite; }
+  .rueda:hover { animation-play-state:paused; }
+  .rueda img { position:absolute; left:0; top:0; width:160px; height:220px;
+               object-fit:cover; border:5px solid #fff; box-sizing:border-box;
+               border-radius:8px; transform:rotateY(var(--g)) translateZ(170px); }
+  @keyframes girar { to { transform:rotateY(360deg); } }
 </style>
 </head>
 <body>
@@ -34,30 +41,40 @@
 <button id="musica">▶ Poner nuestra canción</button><br>
 <audio id="cancion" src="cancion.mp3" loop></audio>
 <div id="arte">Cargando...</div>
+
 <h2>Nuestros recuerdos ❤</h2>
 <div class="album">
   <div class="rueda">
-    <img src="foto1.jpg" alt="Recuerdo 1">
-    <img src="foto2.jpg" alt="Recuerdo 2">
-    <img src="foto3.jpg" alt="Recuerdo 3">
-    <img src="foto4.jpg" alt="Recuerdo 4">
-    <img src="foto5.jpg" alt="Recuerdo 5">
-    <img src="foto6.jpg" alt="Recuerdo 6">
+    <img src="foto1.jpg" style="--g:0deg" alt="">
+    <img src="foto2.jpg" style="--g:60deg" alt="">
+    <img src="foto3.jpg" style="--g:120deg" alt="">
+    <img src="foto4.jpg" style="--g:180deg" alt="">
+    <img src="foto5.jpg" style="--g:240deg" alt="">
+    <img src="foto6.jpg" style="--g:300deg" alt="">
   </div>
 </div>
 <div id="globo"></div>
 
 <script>
-const FOTO = "perro.jpg";
-const COLUMNAS = 90;
+const boton = document.getElementById("musica");
+const cancion = document.getElementById("cancion");
+boton.onclick = () => {
+  if (cancion.paused) {
+    cancion.play().then(() => boton.textContent = "⏸ Pausar canción")
+      .catch(() => boton.textContent = "No se pudo abrir cancion.mp3");
+  } else {
+    cancion.pause();
+    boton.textContent = "▶ Poner nuestra canción";
+  }
+};
 
+// ✏️ PEGA AQUÍ TUS RAZONES
 const personales = [
   "Amo cómo dices mi nombre.",
   "Amo que contigo puedo ser yo mismo.",
   "Amo que seas mi Chowiwi."
 ];
 
-// Estas tres listas se combinan para crear 4800 razones distintas
 const cosas = ["tu sonrisa","tu risa","tu voz","tu mirada","tu forma de abrazar",
   "tu ternura","tu inteligencia","tu paciencia","tu manera de escucharme",
   "tu sentido del humor","tu forma de cuidarme","tu sinceridad","tu curiosidad",
@@ -93,7 +110,6 @@ for (const c of cosas)
       combinadas.push(`Amo ${c} ${m}, ${r}.`);
 mezclar(combinadas);
 
-// Silueta del perro (coordenadas sobre una foto de 900x1600) para quitar el fondo
 const silueta = [[225,450],[235,370],[290,295],[380,250],[500,228],[620,250],
   [720,290],[790,350],[840,430],[875,540],[860,620],[780,675],[700,670],
   [640,690],[615,740],[632,770],[632,850],[590,960],[600,975],[545,1015],
@@ -103,40 +119,37 @@ const silueta = [[225,450],[235,370],[290,295],[380,250],[500,228],[620,250],
   [0,935],[0,650],[10,590],[40,570],[80,605],[150,580],[160,630],[130,660],
   [230,610],[300,630],[260,560],[235,500]];
 
+const COLUMNAS = 90;
 const arte = document.getElementById("arte");
 const globo = document.getElementById("globo");
 const img = new Image();
 
-img.onload = () => {
-  const ex = img.width / 900, ey = img.height / 1600;
-  const x0 = 0, y0 = 220, ancho = 900, alto = 1125;
-  const filas = Math.round(COLUMNAS * (alto / ancho) * 0.6);
+function ajustar() {
+  arte.style.fontSize = Math.min(12, (innerWidth - 16) / (COLUMNAS * 0.61)) + "px";
+}
 
+img.onload = () => {
+  const filas = Math.round(COLUMNAS * (1125 / 900) * 0.6);
   const lienzo = document.createElement("canvas");
   lienzo.width = COLUMNAS;
   lienzo.height = filas;
   const ctx = lienzo.getContext("2d");
 
   ctx.beginPath();
-  silueta.forEach(([x, y], i) => {
-    const px = (x - x0) / ancho * COLUMNAS;
-    const py = (y - y0) / alto * filas;
-    i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
-  });
+  silueta.forEach(([x, y]) =>
+    ctx.lineTo(x / 900 * COLUMNAS, (y - 220) / 1125 * filas));
   ctx.clip();
-  ctx.drawImage(img, x0*ex, y0*ey, ancho*ex, alto*ey, 0, 0, COLUMNAS, filas);
+  const ex = img.width / 900, ey = img.height / 1600;
+  ctx.drawImage(img, 0, 220*ey, 900*ex, 1125*ey, 0, 0, COLUMNAS, filas);
 
   const datos = ctx.getImageData(0, 0, COLUMNAS, filas).data;
   const rampa = ":-=+*o#%&@";
-  const razones = [...personales];
-  let html = "", n = 0;
-
-  // Contamos los caracteres visibles para que tus razones siempre aparezcan
   let total = 0;
   for (let i = 3; i < datos.length; i += 4) if (datos[i] > 128) total++;
-  razones.push(...combinadas.slice(0, Math.max(0, total - razones.length)));
-  mezclar(razones);
+  const razones = mezclar([...personales,
+    ...combinadas.slice(0, Math.max(0, total - personales.length))]);
 
+  let html = "", n = 0;
   for (let y = 0; y < filas; y++) {
     for (let x = 0; x < COLUMNAS; x++) {
       const i = (y * COLUMNAS + x) * 4;
@@ -158,46 +171,16 @@ img.onload = () => {
     globo.textContent = razones[k % razones.length];
     globo.style.display = "block";
     globo.style.left = Math.max(5, Math.min(e.clientX + 12, innerWidth - globo.offsetWidth - 5)) + "px";
-    let arriba = e.clientY - globo.offsetHeight - 12;
+    const arriba = e.clientY - globo.offsetHeight - 12;
     globo.style.top = (arriba < 5 ? e.clientY + 18 : arriba) + "px";
   }
   document.addEventListener("pointermove", mostrar);
   document.addEventListener("pointerdown", mostrar);
 };
 
-function ajustar() {
-  arte.style.fontSize = Math.min(12, (innerWidth - 16) / (COLUMNAS * 0.61)) + "px";
-}
 addEventListener("resize", ajustar);
-
-img.onerror = () => arte.textContent = "No se encontró la foto: " + FOTO;
-img.src = FOTO;
-const boton = document.getElementById("musica");
-const cancion = document.getElementById("cancion");
-
-boton.onclick = () => {
-  if (cancion.paused) {
-    cancion.play();
-    boton.textContent = "⏸ Pausar canción";
-  } else {
-    cancion.pause();
-    boton.textContent = "▶ Poner nuestra canción";
-  }
-};
-  body { overflow-x:hidden; }
-  .album { perspective:900px; height:260px; margin:50px 0 30px; }
-  .rueda { position:relative; width:160px; height:220px; margin:auto;
-           transform-style:preserve-3d; animation:girar 18s linear infinite; }
-  .rueda:hover, .rueda:active { animation-play-state:paused; }
-  .rueda img { position:absolute; width:100%; height:100%; object-fit:cover;
-               border:5px solid #fff; box-sizing:border-box; border-radius:8px; }
-  .rueda img:nth-child(1) { transform:rotateY(0deg)   translateZ(170px); }
-  .rueda img:nth-child(2) { transform:rotateY(60deg)  translateZ(170px); }
-  .rueda img:nth-child(3) { transform:rotateY(120deg) translateZ(170px); }
-  .rueda img:nth-child(4) { transform:rotateY(180deg) translateZ(170px); }
-  .rueda img:nth-child(5) { transform:rotateY(240deg) translateZ(170px); }
-  .rueda img:nth-child(6) { transform:rotateY(300deg) translateZ(170px); }
-  @keyframes girar { to { transform:rotateY(360deg); } }
+img.onerror = () => arte.textContent = "No se encontró la foto perro.jpg";
+img.src = "perro.jpg";
 </script>
 </body>
 </html>
