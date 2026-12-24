@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Para Chowiwi ❤</title>
+<style>
+  body { margin:0; padding:20px 0; background:#0d0b10; color:#f7d9e3;
+         font-family:Georgia,serif; text-align:center; }
+  h1 { font-size:1.6rem; margin:0 10px 6px; }
+  p  { margin:0 10px 16px; opacity:.7; }
+  #arte { display:inline-block; font-family:"Courier New",monospace;
+          font-weight:bold; line-height:1; white-space:pre; text-align:left;
+          user-select:none; }
+  #arte span { cursor:pointer; }
+  #arte span:hover { background:#ff4f81; color:#fff !important; }
+  #globo { position:fixed; display:none; max-width:230px; padding:10px 14px;
+           background:#fff; color:#4a1030; border-radius:12px; font-size:15px;
+           box-shadow:0 6px 20px #0008; pointer-events:none; }
+</style>
+</head>
+<body>
+<h1>Razones por las que me encantas, Chowiwi ❤</h1>
+<p>Pasa el cursor (o toca) cada carácter. Feliz navidad, mi amor.</p>
+<div id="arte">Cargando...</div>
+<div id="globo"></div>
+
+<script>
+const FOTO = "perro.jpg";
+const COLUMNAS = 90;
+
+// ✏️ ESCRIBE AQUÍ TUS RAZONES PERSONALES (todas las que quieras)
+const personales = [
+  "Amo cómo dices mi nombre.",
+  "Amo que contigo puedo ser yo mismo.",
+  "Amo que seas mi Chowiwi."
+];
+
+// Estas tres listas se combinan para crear 4800 razones distintas
+const cosas = ["tu sonrisa","tu risa","tu voz","tu mirada","tu forma de abrazar",
+  "tu ternura","tu inteligencia","tu paciencia","tu manera de escucharme",
+  "tu sentido del humor","tu forma de cuidarme","tu sinceridad","tu curiosidad",
+  "tu fuerza","tu forma de hablar","tu compañía","tu cariño","tu alegría",
+  "tu forma de ser","tu corazón"];
+const momentos = ["cuando recién despiertas","en mis días difíciles",
+  "cuando hablamos hasta tarde","cuando menos lo espero","cuando estamos a solas",
+  "cuando estamos con más gente","cuando me cuentas tu día",
+  "cuando caminamos juntos","cuando algo te emociona","cuando me haces bromas",
+  "en los días tranquilos","cuando nos despedimos","cuando volvemos a vernos",
+  "cuando compartimos comida","cuando hacemos planes","cuando te concentras",
+  "incluso a la distancia","cuando nos quedamos en silencio",
+  "cuando celebramos algo","cada día"];
+const remates = ["porque me da paz","porque me hace feliz",
+  "porque me hace sentir en casa","porque me alegra el día",
+  "porque me enamora otra vez","porque me da ánimos",
+  "porque me saca una sonrisa","porque no se parece a nada",
+  "porque me hace querer ser mejor","porque me recuerda la suerte que tengo",
+  "porque me calma","porque es algo muy tuyo"];
+
+function mezclar(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const combinadas = [];
+for (const c of cosas)
+  for (const m of momentos)
+    for (const r of remates)
+      combinadas.push(`Amo ${c} ${m}, ${r}.`);
+mezclar(combinadas);
+
+// Silueta del perro (coordenadas sobre una foto de 900x1600) para quitar el fondo
+const silueta = [[225,450],[235,370],[290,295],[380,250],[500,228],[620,250],
+  [720,290],[790,350],[840,430],[875,540],[860,620],[780,675],[700,670],
+  [640,690],[615,740],[632,770],[632,850],[590,960],[600,975],[545,1015],
+  [520,1080],[500,1170],[560,1215],[625,1270],[600,1290],[500,1285],[450,1250],
+  [410,1160],[420,1030],[300,1040],[245,1035],[235,1100],[230,1180],[250,1300],
+  [200,1335],[115,1310],[105,1240],[125,1160],[110,1060],[120,960],[90,920],
+  [0,935],[0,650],[10,590],[40,570],[80,605],[150,580],[160,630],[130,660],
+  [230,610],[300,630],[260,560],[235,500]];
+
+const arte = document.getElementById("arte");
+const globo = document.getElementById("globo");
+const img = new Image();
+
+img.onload = () => {
+  const ex = img.width / 900, ey = img.height / 1600;
+  const x0 = 0, y0 = 220, ancho = 900, alto = 1125;
+  const filas = Math.round(COLUMNAS * (alto / ancho) * 0.6);
+
+  const lienzo = document.createElement("canvas");
+  lienzo.width = COLUMNAS;
+  lienzo.height = filas;
+  const ctx = lienzo.getContext("2d");
+
+  ctx.beginPath();
+  silueta.forEach(([x, y], i) => {
+    const px = (x - x0) / ancho * COLUMNAS;
+    const py = (y - y0) / alto * filas;
+    i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+  });
+  ctx.clip();
+  ctx.drawImage(img, x0*ex, y0*ey, ancho*ex, alto*ey, 0, 0, COLUMNAS, filas);
+
+  const datos = ctx.getImageData(0, 0, COLUMNAS, filas).data;
+  const rampa = ":-=+*o#%&@";
+  const razones = [...personales];
+  let html = "", n = 0;
+
+  // Contamos los caracteres visibles para que tus razones siempre aparezcan
+  let total = 0;
+  for (let i = 3; i < datos.length; i += 4) if (datos[i] > 128) total++;
+  razones.push(...combinadas.slice(0, Math.max(0, total - razones.length)));
+  mezclar(razones);
+
+  for (let y = 0; y < filas; y++) {
+    for (let x = 0; x < COLUMNAS; x++) {
+      const i = (y * COLUMNAS + x) * 4;
+      const [r, g, b, a] = datos.slice(i, i + 4);
+      if (a <= 128) { html += " "; continue; }
+      const luz = (0.299*r + 0.587*g + 0.114*b) / 255;
+      const letra = rampa[Math.floor(luz * (rampa.length - 1))];
+      const color = [r, g, b].map(v => Math.min(255, Math.round(v*0.85 + 45)));
+      html += `<span style="color:rgb(${color})" data-n="${n++}">${letra}</span>`;
+    }
+    html += "\n";
+  }
+  arte.innerHTML = html;
+  ajustar();
+
+  function mostrar(e) {
+    const k = e.target.dataset.n;
+    if (k === undefined) { globo.style.display = "none"; return; }
+    globo.textContent = razones[k % razones.length];
+    globo.style.display = "block";
+    globo.style.left = Math.max(5, Math.min(e.clientX + 12, innerWidth - globo.offsetWidth - 5)) + "px";
+    let arriba = e.clientY - globo.offsetHeight - 12;
+    globo.style.top = (arriba < 5 ? e.clientY + 18 : arriba) + "px";
+  }
+  document.addEventListener("pointermove", mostrar);
+  document.addEventListener("pointerdown", mostrar);
+};
+
+function ajustar() {
+  arte.style.fontSize = Math.min(12, (innerWidth - 16) / (COLUMNAS * 0.61)) + "px";
+}
+addEventListener("resize", ajustar);
+
+img.onerror = () => arte.textContent = "No se encontró la foto: " + FOTO;
+img.src = FOTO;
+</script>
+</body>
+</html>
