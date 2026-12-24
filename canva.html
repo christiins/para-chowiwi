@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tienes un regalo 🎁</title>
+<style>
+  body { margin:0; min-height:100vh; display:flex; flex-direction:column;
+         align-items:center; justify-content:center; text-align:center;
+         background:#0d0b10; color:#f7d9e3; font-family:Georgia,serif; }
+  #regalo { font-size:9rem; background:none; border:0; cursor:pointer;
+            animation:temblor 1.5s infinite; }
+  @keyframes temblor {
+    0%,60%,100% { transform:rotate(0); }
+    70%,90% { transform:rotate(-8deg); }
+    80% { transform:rotate(8deg); }
+  }
+  #regalo.abierto { animation:abrir .8s forwards; }
+  @keyframes abrir { to { transform:scale(3); opacity:0; } }
+</style>
+</head>
+<body>
+  <h1>Mai pekeñaja, tienes un regalo</h1>
+  <button id="regalo" aria-label="Abrir regalo">🎁</button>
+  <p>Tócalo para abrirlo</p>
+
+<script>
+const ENLACE = "https://canva.link/uduv75x74va385a";
+const regalo = document.getElementById("regalo");
+
+regalo.onclick = () => {
+  regalo.classList.add("abierto");
+  setTimeout(() => location.href = ENLACE, 800);
+};
+// Si vuelve atrás, el regalo aparece cerrado otra vez
+addEventListener("pageshow", () => regalo.classList.remove("abierto"));
+</script>
+</body>
+</html>
