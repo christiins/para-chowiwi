@@ -17,11 +17,22 @@
   #globo { position:fixed; display:none; max-width:230px; padding:10px 14px;
            background:#fff; color:#4a1030; border-radius:12px; font-size:15px;
            box-shadow:0 6px 20px #0008; pointer-events:none; }
+  #arte { animation: balanceo 3s ease-in-out infinite;
+          transform-origin: bottom center; }
+  #arte:hover { animation-play-state: paused; }
+  @keyframes balanceo {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50%      { transform: translateY(-8px) rotate(2deg); }
+  }
+  #musica { margin-bottom:16px; padding:10px 20px; border:0; border-radius:20px;
+            background:#ff4f81; color:#fff; font-size:15px; cursor:pointer; }
 </style>
 </head>
 <body>
 <h1>Razones por las que me encantas, Chowiwi ❤</h1>
 <p>Pasa el cursor (o toca) cada carácter. Feliz navidad, mi amor.</p>
+<button id="musica">▶ Poner nuestra canción</button><br>
+<audio id="cancion" src="cancion.mp3" loop></audio>
 <div id="arte">Cargando...</div>
 <div id="globo"></div>
 
@@ -29,7 +40,6 @@
 const FOTO = "perro.jpg";
 const COLUMNAS = 90;
 
-// ✏️ ESCRIBE AQUÍ TUS RAZONES PERSONALES (todas las que quieras)
 const personales = [
   "Amo cómo dices mi nombre.",
   "Amo que contigo puedo ser yo mismo.",
@@ -151,6 +161,18 @@ addEventListener("resize", ajustar);
 
 img.onerror = () => arte.textContent = "No se encontró la foto: " + FOTO;
 img.src = FOTO;
+const boton = document.getElementById("musica");
+const cancion = document.getElementById("cancion");
+
+boton.onclick = () => {
+  if (cancion.paused) {
+    cancion.play();
+    boton.textContent = "⏸ Pausar canción";
+  } else {
+    cancion.pause();
+    boton.textContent = "▶ Poner nuestra canción";
+  }
+};
 </script>
 </body>
 </html>
